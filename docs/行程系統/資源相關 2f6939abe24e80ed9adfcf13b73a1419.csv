@@ -1,0 +1,9 @@
+﻿Name,簡述,數值概要
+AP 行動力,前往 地點 Location (%E8%A1%8C%E7%A8%8B%E7%B3%BB%E7%B5%B1/%E5%9C%B0%E9%BB%9E%20Location%202f6939abe24e80ec9374f9d22e36aee8.csv) 所需要的資源,1 - 6 點
+MP 心情,"左右 地點 Location (%E8%A1%8C%E7%A8%8B%E7%B3%BB%E7%B5%B1/%E5%9C%B0%E9%BB%9E%20Location%202f6939abe24e80ec9374f9d22e36aee8.csv) 是否可前往；
+左右任務/事件 Mission (%E8%A1%8C%E7%A8%8B%E7%B3%BB%E7%B5%B1/%E4%BB%BB%E5%8B%99%20%E4%BA%8B%E4%BB%B6%20Mission%202f6939abe24e804f9b1dce34b1c4cbc7.csv) 內容或結果",1 - 100
+FP 疲勞值,影響下一次行程的 AP 行動力 (%E8%A1%8C%E7%A8%8B%E7%B3%BB%E7%B5%B1/%E8%B3%87%E6%BA%90%E7%9B%B8%E9%97%9C/AP%20%E8%A1%8C%E5%8B%95%E5%8A%9B%202f6939abe24e8019b4c9f7ce24194072.md) 以及 MP 心情 (%E8%A1%8C%E7%A8%8B%E7%B3%BB%E7%B5%B1/%E8%B3%87%E6%BA%90%E7%9B%B8%E9%97%9C/MP%20%E5%BF%83%E6%83%85%202f6939abe24e807a820cd38c97c31673.md) 的初始數值,五個階段
+Money 金錢,"固定上班會有收入。
+金錢多寡左右 任務/事件 Mission (%E8%A1%8C%E7%A8%8B%E7%B3%BB%E7%B5%B1/%E4%BB%BB%E5%8B%99%20%E4%BA%8B%E4%BB%B6%20Mission%202f6939abe24e804f9b1dce34b1c4cbc7.csv) 內容或結果；
+可用來遊戲內購買道具。
+後期可用於培養動物，購置家具其他系統",實際金錢數值
