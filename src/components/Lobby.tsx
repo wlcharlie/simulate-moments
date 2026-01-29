@@ -124,7 +124,7 @@ export function Lobby({ state, onGoToWork, onGoHome, onStartWorking }: LobbyProp
         <StatsBar stats={state.stats} />
 
         <div className={buttonContainerStyle}>
-          {isAtWork && onStartWorking && (
+          {isAtWork && !state.hasWorkedToday && onStartWorking && (
             <button
               className={workButtonStyle}
               onClick={onStartWorking}
@@ -132,12 +132,14 @@ export function Lobby({ state, onGoToWork, onGoHome, onStartWorking }: LobbyProp
               💼 開始工作
             </button>
           )}
-          <button
-            className={mainButtonStyle}
-            onClick={isAtWork ? onGoHome : onGoToWork}
-          >
-            {isAtWork ? '🚶 準備下班' : '🚶 出發上班'}
-          </button>
+          {(!isAtWork || state.hasWorkedToday) && (
+            <button
+              className={mainButtonStyle}
+              onClick={isAtWork ? onGoHome : onGoToWork}
+            >
+              {isAtWork ? '🚶 準備下班' : '🚶 出發上班'}
+            </button>
+          )}
         </div>
 
         <div className={sectionStyle}>

@@ -22,8 +22,10 @@ const createInitialState = (): GameState => ({
   schedule: [],
   collectedCreatures: [],
   completedEvents: [],
+  unlockedLocations: [],
   pendingEvents: [],
   currentEventId: undefined,
+  hasWorkedToday: false,
 });
 
 export function useGameState() {
@@ -172,13 +174,14 @@ export function useGameState() {
       // 生成事件
       const pendingEvents = generateEventsForSchedule(prev);
 
-      // 計算累積的疲勞值
-      const accumulatedFp = Math.min(100, prev.stats.fp + fpIncrease);
+      // 計算累積的疲勞值（確保在 0-100 範圍內）
+      const accumulatedFp = Math.max(0, Math.min(100, prev.stats.fp + fpIncrease));
 
-      // 更新數值（先扣除 AP，事件效果之後套用）
+      // 更新數值（負數 apCost 會恢復 AP，但不超過當天最大值）
+      const MAX_AP = 6;
       const newStats = {
         ...prev.stats,
-        ap: prev.stats.ap - apUsed,
+        ap: Math.max(0, Math.min(MAX_AP, prev.stats.ap - apUsed)),
         fp: accumulatedFp,
       };
 
@@ -221,6 +224,7 @@ export function useGameState() {
         schedule: prev.schedule.map(s => ({ ...s, completed: true })),
         pendingEvents: [],
         currentEventId: undefined,
+        hasWorkedToday: isGoingHome ? false : prev.hasWorkedToday,
       };
     });
   }, [generateEventsForSchedule]);
@@ -230,12 +234,20 @@ export function useGameState() {
     setState(prev => {
       // 套用選擇效果
       const effect = choice.effect || {};
+      const MAX_AP = 6;
       const newStats = {
         ...prev.stats,
+        ap: Math.max(0, Math.min(MAX_AP, prev.stats.ap + (effect.ap || 0))),
         mp: Math.max(0, Math.min(100, prev.stats.mp + (effect.mp || 0))),
         fp: Math.max(0, Math.min(100, prev.stats.fp + (effect.fp || 0))),
         money: prev.stats.money + (effect.money || 0),
       };
+
+      // 處理地點解鎖
+      let newUnlockedLocations = prev.unlockedLocations;
+      if (effect.unlockLocation && !prev.unlockedLocations.includes(effect.unlockLocation)) {
+        newUnlockedLocations = [...prev.unlockedLocations, effect.unlockLocation];
+      }
 
       // 標記事件完成
       const completedEvents = prev.currentEventId
@@ -251,6 +263,7 @@ export function useGameState() {
           ...prev,
           stats: newStats,
           completedEvents,
+          unlockedLocations: newUnlockedLocations,
           pendingEvents: remainingEvents,
           currentEventId: remainingEvents[0].eventId,
         };
@@ -281,8 +294,10 @@ export function useGameState() {
         dayOfWeek: getDayOfWeek(newDay),
         stats: finalStats,
         completedEvents,
+        unlockedLocations: newUnlockedLocations,
         pendingEvents: [],
         currentEventId: undefined,
+        hasWorkedToday: isGoingHome ? false : prev.hasWorkedToday,
       };
     });
   }, []);
@@ -323,6 +338,7 @@ export function useGameState() {
       return {
         ...prev,
         phase: 'at-work',
+        hasWorkedToday: true,
         stats: {
           ...prev.stats,
           fp: newFp,

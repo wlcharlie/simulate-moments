@@ -17,10 +17,12 @@ export interface Location {
   name: string;
   emoji: string;
   slotSpace: number;   // 插槽空間
-  apCost: number;      // 行動力消耗
+  apCost: number;      // 行動力消耗（負數表示恢復）
   fpPercent: number;   // 疲勞值增加 %
   description?: string;
   closedOn?: DayOfWeek[]; // 休息日
+  locked?: boolean;       // 是否需要解鎖
+  unlockEventId?: string; // 解鎖此地點的事件 ID
 }
 
 export type MissionType = '主線劇情' | '重複性事件' | '隨機事件';
@@ -55,6 +57,8 @@ export interface GameState {
   schedule: ScheduleSlot[];
   collectedCreatures: string[]; // 收集的小日獸 ID
   completedEvents: string[];    // 已完成的事件 ID
+  unlockedLocations: string[];  // 已解鎖的地點 ID
   pendingEvents: PendingEvent[]; // 待處理的事件隊列
   currentEventId?: string;      // 當前顯示的事件 ID
+  hasWorkedToday: boolean;      // 今天是否已完成工作
 }

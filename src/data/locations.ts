@@ -43,9 +43,11 @@ export const LOCATIONS: Location[] = [
     emoji: '☕',
     slotSpace: 1,
     apCost: 1,
-    fpPercent: 5,
+    fpPercent: 0,
     description: '香氣四溢的咖啡店',
     closedOn: ['水日'],
+    locked: true,
+    unlockEventId: 'story-coffee-request',
   },
 ];
 

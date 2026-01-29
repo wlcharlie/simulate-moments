@@ -83,6 +83,17 @@ const locationCardDisabledStyle = css({
   position: 'relative',
 });
 
+const locationCardLockedStyle = css({
+  padding: '14px',
+  borderRadius: '12px',
+  backgroundColor: 'rgba(100, 100, 100, 0.2)',
+  opacity: 0.6,
+  cursor: 'not-allowed',
+  textAlign: 'center',
+  position: 'relative',
+  border: '2px dashed rgba(255, 255, 255, 0.2)',
+});
+
 const storyBadgeStyle = css({
   position: 'absolute',
   top: '-8px',
@@ -358,12 +369,20 @@ export function SchedulePlanner({
     return 1;
   };
 
+  // 檢查地點是否已解鎖
+  const isLocationUnlocked = (location: typeof LOCATIONS[0]) => {
+    if (!location.locked) return true;
+    return state.unlockedLocations.includes(location.id);
+  };
+
   // 檢查地點是否可用
   const isLocationAvailable = (locationId: string) => {
     const location = getLocationById(locationId);
     if (!location) return false;
+    if (!isLocationUnlocked(location)) return false;
     if (location.closedOn?.includes(state.dayOfWeek)) return false;
-    if (location.apCost > remainingAp) return false;
+    // 負數 apCost 表示恢復 AP，永遠可用（只要有插槽）
+    if (location.apCost > 0 && location.apCost > remainingAp) return false;
     if (location.slotSpace > remainingSlots) return false;
     return true;
   };
@@ -586,10 +605,11 @@ export function SchedulePlanner({
         <div className={sectionTitleStyle}>📍 可選地點（拖曳或點擊加入）</div>
         <div className={grid({ columns: 3, gap: '14px' })}>
           {LOCATIONS.map(location => {
+            const isUnlocked = isLocationUnlocked(location);
             const available = isLocationAvailable(location.id);
             const isClosed = location.closedOn?.includes(state.dayOfWeek);
             const notEnoughSlots = location.slotSpace > remainingSlots;
-            const notEnoughAp = location.apCost > remainingAp;
+            const notEnoughAp = location.apCost > 0 && location.apCost > remainingAp;
             const isDragging = draggedLocationId === location.id;
             const mainStoryEvent = getMainStoryForLocation(
               location.id,
@@ -597,11 +617,19 @@ export function SchedulePlanner({
               state.completedEvents
             );
             const hasMainStory = !!mainStoryEvent;
+            const restoresAp = location.apCost < 0;
+
+            // 鎖定的地點使用特殊樣式
+            const cardStyle = !isUnlocked
+              ? locationCardLockedStyle
+              : available
+                ? locationCardStyle
+                : locationCardDisabledStyle;
 
             return (
               <div
                 key={location.id}
-                className={`${available ? locationCardStyle : locationCardDisabledStyle} ${hasMainStory && available ? locationCardWithStoryStyle : ''} ${isDragging ? locationCardDraggingStyle : ''}`}
+                className={`${cardStyle} ${hasMainStory && available ? locationCardWithStoryStyle : ''} ${isDragging ? locationCardDraggingStyle : ''}`}
                 draggable={available}
                 onDragStart={() => handleLocationDragStart(location.id)}
                 onDragEnd={handleDragEnd}
@@ -610,23 +638,41 @@ export function SchedulePlanner({
                 {hasMainStory && (
                   <div className={storyBadgeStyle}>📖 劇情</div>
                 )}
-                <div className={locationEmojiStyle}>{location.emoji}</div>
-                <div className={locationNameStyle}>{location.name}</div>
-                <div className={locationInfoStyle}>
-                  ⚡{location.apCost} 📦{location.slotSpace}
-                  {location.fpPercent > 0 && ` 😫+${location.fpPercent}%`}
+                <div className={locationEmojiStyle}>
+                  {!isUnlocked ? '🔒' : location.emoji}
                 </div>
-                {isClosed && (
+                <div className={locationNameStyle}>
+                  {!isUnlocked ? '???' : location.name}
+                </div>
+                <div className={locationInfoStyle}>
+                  {isUnlocked ? (
+                    <>
+                      {restoresAp ? (
+                        <span style={{ color: '#4ade80' }}>⚡+{Math.abs(location.apCost)}</span>
+                      ) : (
+                        <>⚡{location.apCost}</>
+                      )}
+                      {' '}📦{location.slotSpace}
+                      {location.fpPercent > 0 && ` 😫+${location.fpPercent}%`}
+                      {location.fpPercent < 0 && (
+                        <span style={{ color: '#4ade80' }}> 😌{location.fpPercent}%</span>
+                      )}
+                    </>
+                  ) : (
+                    <span style={{ opacity: 0.5 }}>尚未解鎖</span>
+                  )}
+                </div>
+                {isUnlocked && isClosed && (
                   <div className={css({ fontSize: '10px', color: '#ff6b6b', marginTop: '6px' })}>
                     今日休息
                   </div>
                 )}
-                {!isClosed && notEnoughSlots && (
+                {isUnlocked && !isClosed && notEnoughSlots && (
                   <div className={css({ fontSize: '10px', color: '#fbbf24', marginTop: '6px' })}>
                     插槽不足
                   </div>
                 )}
-                {!isClosed && !notEnoughSlots && notEnoughAp && (
+                {isUnlocked && !isClosed && !notEnoughSlots && notEnoughAp && (
                   <div className={css({ fontSize: '10px', color: '#fbbf24', marginTop: '6px' })}>
                     AP不足
                   </div>

@@ -11,9 +11,11 @@ export interface DialogueLine {
 export interface EventChoice {
   text: string;
   effect?: {
+    ap?: number;    // 行動力變化
     mp?: number;
     fp?: number;
     money?: number;
+    unlockLocation?: string;  // 解鎖地點
   };
   result: string;
   resultDialogues?: DialogueLine[];  // 選項後的對話
@@ -23,7 +25,7 @@ export interface GameEvent {
   id: string;
   name: string;
   type: EventType;
-  locationId: string;
+  locationId: string;  // 'auto-work' 表示工作時自動觸發
   description: string;
   dialogues?: DialogueLine[];  // 對話內容
   choices: EventChoice[];
@@ -76,18 +78,52 @@ export const MAIN_STORY_EVENTS: GameEvent[] = [
     ],
   },
   {
+    id: 'story-coffee-request',
+    name: '主管的訊息',
+    type: '主線劇情',
+    locationId: 'metro',  // 在捷運站觸發
+    requiresDay: 3,
+    requiresPrevEvent: 'story-1',
+    description: '手機突然響起...',
+    dialogues: [
+      { speaker: 'narrator', text: '叮——手機傳來訊息通知。' },
+      { speaker: 'npc', name: '主管', text: '早安～今天下班順路的話，可以幫我帶杯咖啡嗎？' },
+      { speaker: 'npc', name: '主管', text: '公司附近那間咖啡店的拿鐵很不錯喔～謝謝你！' },
+      { speaker: 'player', text: '（咖啡店...好像沒去過呢）' },
+      { speaker: 'narrator', text: '你打開地圖，找到了主管說的那間咖啡店的位置。' },
+    ],
+    choices: [
+      {
+        text: '記下咖啡店的位置',
+        effect: { ap: 1, unlockLocation: 'cafe' },
+        result: '你在手機上標記了咖啡店的位置。\n\n下班的時候去看看吧！',
+        resultDialogues: [
+          { speaker: 'narrator', text: '咖啡店已解鎖！你可以在通勤路線中選擇它了。' },
+          { speaker: 'narrator', text: '⚡ 行動力 +1' },
+        ],
+      },
+      {
+        text: '算了，等下再說',
+        effect: { ap: 1, unlockLocation: 'cafe' },
+        result: '雖然有點懶得去，但既然主管都開口了...\n\n還是把位置記下來吧。',
+        resultDialogues: [
+          { speaker: 'narrator', text: '咖啡店已解鎖！' },
+          { speaker: 'narrator', text: '⚡ 行動力 +1' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'story-2',
-    name: '主管的請求',
+    name: '咖啡店的發現',
     type: '主線劇情',
     locationId: 'cafe',
     requiresDay: 3,
-    requiresPrevEvent: 'story-1',
+    requiresPrevEvent: 'story-coffee-request',  // 改為需要先完成主管訊息事件
     description: '咖啡店裡的意外發現...',
     dialogues: [
-      { speaker: 'narrator', text: '叮——手機傳來訊息通知。' },
-      { speaker: 'npc', name: '主管', text: '早安～順路的話幫我帶杯拿鐵好嗎？謝謝你！' },
-      { speaker: 'player', text: '（好吧，反正要經過咖啡店...）' },
       { speaker: 'narrator', text: '推開咖啡店的門，熟悉的咖啡香撲鼻而來。' },
+      { speaker: 'player', text: '（主管要的是拿鐵...）' },
       { speaker: 'narrator', text: '然而，你的目光卻被牆上的一幅畫吸引住了——' },
       { speaker: 'player', text: '（！這不是...那天在捷運站看到的...）' },
       { speaker: 'narrator', text: '畫中是一群圓滾滾的生物，正是繪本封面上的那些角色！' },
